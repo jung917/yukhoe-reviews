@@ -956,7 +956,7 @@ function storeMatchesConcern(s) {
   return false;
 }
 
-const SOURCES = ['naver', 'kakao', 'baemin', 'coupangeats', 'yogiyo', 'ddangyo'];  // 구글 제외(수집기 수정 전 집계 제외)
+const SOURCES = ['naver', 'kakao', 'google', 'baemin', 'coupangeats', 'yogiyo', 'ddangyo'];  // 7채널 (구글 수집기 per-store 수정 2026-12-12)
 const SOURCE_LABEL = {
   naver: '네이버', kakao: '카카오', google: '구글',
   baemin: '배민', coupangeats: '쿠팡이츠', yogiyo: '요기요', ddangyo: '땡겨요',
@@ -983,7 +983,7 @@ const GUIDE_HTML = `
     <tr><th>채널</th><th>방식</th><th>비고</th></tr>
     <tr><td>네이버지도</td><td>매장 review/visitor 페이지 + 더보기</td><td>매장당 첫 10건 한계 (GraphQL endpoint 직접호출 보강 예정)</td></tr>
     <tr><td>카카오맵</td><td><code>place-api.map.kakao.com</code> JSON endpoint 직접호출</td><td>cursor 페이지네이션, 무제한</td></tr>
-    <tr><td>구글맵</td><td>Playwright + 좌표 기반 검색 + 스크롤</td><td>한국 사용자가 구글에 후기 적게 남김 (매장당 평균 3.3건)</td></tr>
+    <tr><td>구글맵</td><td>Playwright + 매장별 place_id(CID) 직접 접근 + 주소 상호검증 + 스크롤</td><td>한국 사용자가 구글에 후기 적게 남김 (매장당 평균 2~3건)</td></tr>
     <tr><td>배민</td><td>(배달앱 세션 작업 중)</td><td>채널 CSV 들어오면 자동 통합</td></tr>
     <tr><td>쿠팡이츠</td><td>(배달앱 세션 작업 중)</td><td>동일</td></tr>
   </table>
@@ -996,7 +996,7 @@ const GUIDE_HTML = `
     <tr><th>채널</th><th>place_id 매핑 성공</th></tr>
     <tr><td>네이버</td><td>248 / 249 (단축URL <code>naver.me</code>를 펼쳐 추출)</td></tr>
     <tr><td>카카오</td><td>248 / 249 (검색 endpoint의 <code>confirmid</code> 사용 + 좌표 검증)</td></tr>
-    <tr><td>구글</td><td>239 / 249 (좌표 기반 검색 + "육회바른연어" 포함 첫 결과)</td></tr>
+    <tr><td>구글</td><td>73 / 278 (매장별 place_id(CID) 직접 접근 + 주소 상호검증, 2026-12-12)</td></tr>
   </table>
 </div>
 
@@ -1086,7 +1086,7 @@ const GUIDE_HTML = `
 function fmtNum(n) { return (n ?? 0).toLocaleString('ko-KR'); }
 
 // ── 채널별 최종 갱신일 (헤더) ──
-const DAILY_CH = [['naver','네이버'],['kakao','카카오'],['baemin','배민'],['coupangeats','쿠팡이츠'],['yogiyo','요기요'],['ddangyo','땡겨요']];  // 구글 제외
+const DAILY_CH = [['naver','네이버'],['kakao','카카오'],['google','구글'],['baemin','배민'],['coupangeats','쿠팡이츠'],['yogiyo','요기요'],['ddangyo','땡겨요']];  // 7채널
 function renderChannelUpdated() {
   const CU = (typeof DATA !== 'undefined' && DATA.channel_updated) || {};
   const now = Date.now();
@@ -2126,7 +2126,6 @@ function reviewRowHtml(r, idx) {
   if (r.fo === 1) tags.push('<span class="det-tag foreign">📎 이물질</span>');
   if (r.u === 1) tags.push('<span class="det-tag rude">🗣 불친절</span>');
   if (r.sp === 1) tags.push('<span class="det-tag" style="background:rgba(148,163,184,.18);color:#94a3b8;">🚫 도배·집계제외</span>');
-  if (r.gx === 1) tags.push('<span class="det-tag" style="background:rgba(148,163,184,.18);color:#94a3b8;">🔎 구글·집계제외</span>');
   return `
     <div class="review-row" data-rv-idx="${idx}" onclick="toggleReviewRow(${idx})">
       <div class="col-date">${dateShort}</div>
