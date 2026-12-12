@@ -108,6 +108,8 @@ header h1::before {
 .kpi.rude      { border-color: #f97316; }
 .kpi.fresh     .value { color: #06b6d4; }   /* 신선도 = 시안 */
 .kpi.fresh     { border-color: #06b6d4; }
+.kpi.foreign   .value { color: #eab308; }   /* 이물질 = 호박색 */
+.kpi.foreign   { border-color: #eab308; }
 
 /* Section heading */
 .section { margin: 32px 0; }
@@ -287,6 +289,9 @@ body.theme-light .filter-row-inline .label-mini { background: #fee2e2; }
 .store-card .stat.fresh { background: rgba(6, 182, 212, 0.12); }
 .store-card .stat.fresh .v { color: #06b6d4; }
 .store-card .stat.fresh .l { color: #06b6d4; font-weight: 600; }
+.store-card .stat.foreign { background: rgba(234, 179, 8, 0.12); }
+.store-card .stat.foreign .v { color: #eab308; }
+.store-card .stat.foreign .l { color: #eab308; font-weight: 600; }
 .store-card .channels {
   display: flex; flex-wrap: wrap; gap: 4px;
 }
@@ -399,6 +404,21 @@ body.theme-light .modal-reviews .review-item.fresh {
   display: inline-block;
   font-size: 10px; font-weight: 700;
   color: #fff; background: #06b6d4;
+  padding: 1px 7px; border-radius: 4px;
+  margin-right: 6px; vertical-align: middle;
+}
+.modal-reviews .review-item.foreign {
+  background: rgba(234, 179, 8, 0.16);
+  border-left: 4px solid #eab308;
+}
+body.theme-light .modal-reviews .review-item.foreign {
+  background: #fef9c3;
+}
+.modal-reviews .review-item.foreign .body::before {
+  content: '📎 이물질 의심 키워드';
+  display: inline-block;
+  font-size: 10px; font-weight: 700;
+  color: #000; background: #eab308;
   padding: 1px 7px; border-radius: 4px;
   margin-right: 6px; vertical-align: middle;
 }
@@ -576,6 +596,7 @@ footer {
 }
 .review-detail .det-tag.poison    { background: rgba(251,146,60,.18); color: #fb923c; }
 .review-detail .det-tag.fresh     { background: rgba(6,182,212,.18); color: #06b6d4; }
+.review-detail .det-tag.foreign   { background: rgba(234,179,8,.18); color: #eab308; }
 .review-detail .det-tag.rude      { background: rgba(167,139,250,.18); color: #a78bfa; }
 .review-detail .det-tag.warn-red  { background: rgba(239,68,68,.18); color: var(--neg); }
 .review-detail .det-tag.warn-yellow { background: rgba(250,204,21,.18); color: #facc15; }
@@ -721,7 +742,6 @@ footer {
   <span class="chip sm channel-chip" data-channel="all">전체</span>
   <span class="chip sm channel-chip" data-channel="naver">네이버</span>
   <span class="chip sm channel-chip" data-channel="kakao">카카오</span>
-  <span class="chip sm channel-chip" data-channel="google">구글</span>
   <span class="chip sm channel-chip" data-channel="baemin">배민</span>
   <span class="chip sm channel-chip" data-channel="coupangeats">쿠팡이츠</span>
   <span class="chip sm channel-chip" data-channel="yogiyo">요기요</span>
@@ -734,6 +754,7 @@ footer {
   <span class="chip sm sent-chip" data-sent="부정" style="color:var(--neg);">부정</span>
   <span class="chip sm sent-chip" data-sent="배탈" style="color:#fb923c;">🤢 배탈</span>
   <span class="chip sm sent-chip" data-sent="신선도" style="color:#06b6d4;">👃 냄새</span>
+  <span class="chip sm sent-chip" data-sent="이물질" style="color:#eab308;">📎 이물질</span>
   <span class="chip sm sent-chip" data-sent="불친절" style="color:#a78bfa;">🗣 불친절</span>
   <span class="divider"></span>
   <span class="label-mini">주의</span>
@@ -831,6 +852,7 @@ footer {
       <span class="chip sm rv-sent-chip" data-rv-sent="부정" style="color:var(--neg);">부정</span>
       <span class="chip sm rv-sent-chip" data-rv-sent="배탈" style="color:#fb923c;">🤢 배탈</span>
       <span class="chip sm rv-sent-chip" data-rv-sent="신선도" style="color:#06b6d4;">👃 냄새</span>
+      <span class="chip sm rv-sent-chip" data-rv-sent="이물질" style="color:#eab308;">📎 이물질</span>
     </div>
     <!-- Row 5: 별점 + 주의 -->
     <div class="toolbar-row">
@@ -934,7 +956,7 @@ function storeMatchesConcern(s) {
   return false;
 }
 
-const SOURCES = ['naver', 'kakao', 'google', 'baemin', 'coupangeats', 'yogiyo', 'ddangyo'];
+const SOURCES = ['naver', 'kakao', 'baemin', 'coupangeats', 'yogiyo', 'ddangyo'];  // 구글 제외(수집기 수정 전 집계 제외)
 const SOURCE_LABEL = {
   naver: '네이버', kakao: '카카오', google: '구글',
   baemin: '배민', coupangeats: '쿠팡이츠', yogiyo: '요기요', ddangyo: '땡겨요',
@@ -1064,7 +1086,7 @@ const GUIDE_HTML = `
 function fmtNum(n) { return (n ?? 0).toLocaleString('ko-KR'); }
 
 // ── 채널별 최종 갱신일 (헤더) ──
-const DAILY_CH = [['naver','네이버'],['kakao','카카오'],['google','구글'],['baemin','배민'],['coupangeats','쿠팡이츠'],['yogiyo','요기요'],['ddangyo','땡겨요']];
+const DAILY_CH = [['naver','네이버'],['kakao','카카오'],['baemin','배민'],['coupangeats','쿠팡이츠'],['yogiyo','요기요'],['ddangyo','땡겨요']];  // 구글 제외
 function renderChannelUpdated() {
   const CU = (typeof DATA !== 'undefined' && DATA.channel_updated) || {};
   const now = Date.now();
@@ -1111,7 +1133,7 @@ function renderDailyTable() {
   const wrap = document.getElementById('daily-table-wrap');
   const status = document.getElementById('daily-status');
   if (!rows.length) { wrap.innerHTML = ''; status.textContent = '해당 월에 수집된 리뷰가 없습니다.'; return; }
-  const totals = {naver:0, kakao:0, google:0, baemin:0, coupangeats:0, yogiyo:0, ddangyo:0};
+  const totals = {naver:0, kakao:0, baemin:0, coupangeats:0, yogiyo:0, ddangyo:0};
   let grand = 0, body = '';
   const WD = ['일','월','화','수','목','금','토'];
   for (const d of rows) {
@@ -1154,6 +1176,7 @@ function renderKPIs(stores) {
   let storesWithPoison = 0;   // 배탈 키워드 1건 이상 매장 수
   let storesWithRude = 0;     // 불친절 키워드 1건 이상 매장 수
   let storesWithFresh = 0;    // 신선도 키워드 1건 이상 매장 수
+  let storesWithForeign = 0;  // 이물질 키워드 1건 이상 매장 수
   const chCount = {};
   for (const src of SOURCES) chCount[src] = 0;
   for (const s of list) {
@@ -1169,6 +1192,7 @@ function renderKPIs(stores) {
     if (ps && ps.poison > 0) storesWithPoison++;
     if (ps && ps.rude > 0) storesWithRude++;
     if (ps && ps.fresh > 0) storesWithFresh++;
+    if (ps && ps.foreign > 0) storesWithForeign++;
   }
   const avg = ratingCount ? (sumRating / ratingCount).toFixed(2) : '—';
   const activeCh = SOURCES.filter(c => chCount[c] > 0).length;
@@ -1181,6 +1205,7 @@ function renderKPIs(stores) {
     {label: '워닝 (노랑)', value: '0', cls: 'warn-yel'},
     {label: '🤢 배탈 매장', value: fmtNum(storesWithPoison), cls: 'poison'},
     {label: '👃 냄새 매장', value: fmtNum(storesWithFresh), cls: 'fresh'},
+    {label: '📎 이물질 매장', value: fmtNum(storesWithForeign), cls: 'foreign'},
     {label: '🗣 불친절 매장', value: fmtNum(storesWithRude), cls: 'rude'},
     {label: '활성 채널', value: activeCh + ' / 5'},
   ];
@@ -1400,6 +1425,7 @@ function applyPeriodToStore(s) {
     filtered = filtered.filter(r => {
       if (sentFilter.has('배탈') && r.p === 1) return true;   // 배탈 = 배탈의심
       if (sentFilter.has('신선도') && r.fr === 1) return true; // 냄새(신선도) 의심
+      if (sentFilter.has('이물질') && r.fo === 1) return true; // 이물질 의심
       if (sentFilter.has('불친절') && r.u === 1) return true;  // 불친절 의심
       if (sentFilter.has('부정') && r.p === 1) return true;   // 부정에 배탈 포함
       return sentFilter.has(r.s);
@@ -1414,6 +1440,7 @@ function applyPeriodToStore(s) {
     poison: filtered.filter(r => r.p === 1).length,   // 배탈 의심 리뷰 수
     rude:   filtered.filter(r => r.u === 1).length,   // 불친절 의심 리뷰 수
     fresh:  filtered.filter(r => r.fr === 1).length,  // 신선도 의심 리뷰 수
+    foreign: filtered.filter(r => r.fo === 1).length, // 이물질 의심 리뷰 수
   };
   const ratings = filtered.map(r => r.r).filter(r => r > 0);
   stats.avg_rating = ratings.length
@@ -1544,6 +1571,7 @@ function storeCardHtml(s) {
         <div class="stat ${ps.neg ? 'neg' : ''}"><div class="v">${fmtNum(ps.neg)}</div><div class="l">부정</div></div>
         <div class="stat ${(ps.poison||0) > 0 ? 'poison' : ''}"><div class="v">${fmtNum(ps.poison || 0)}</div><div class="l">배탈</div></div>
         <div class="stat ${(ps.fresh||0) > 0 ? 'fresh' : ''}"><div class="v">${fmtNum(ps.fresh || 0)}</div><div class="l">냄새</div></div>
+        <div class="stat ${(ps.foreign||0) > 0 ? 'foreign' : ''}"><div class="v">${fmtNum(ps.foreign || 0)}</div><div class="l">이물질</div></div>
         <div class="stat ${(ps.rude||0) > 0 ? 'rude' : ''}"><div class="v">${fmtNum(ps.rude || 0)}</div><div class="l">불친절</div></div>
       </div>
       <div class="channels">${channels}</div>
@@ -1564,13 +1592,14 @@ function modalAllSamples(s) {
     ...(s.poison_samples || []).map(r => ({...r, poison: true})),
     ...(s.rude_samples || []),
     ...(s.fresh_samples || []).map(r => ({...r, fresh: true})),
+    ...(s.foreign_samples || []).map(r => ({...r, foreign: true})),
   ];
   const seen = new Map();
   const out = [];
   for (const r of all) {
     const k = `${r.date}|${r.channel}|${r.reviewer}|${(r.text||'').slice(0,80)}`;
     const prev = seen.get(k);
-    if (prev) { if (r.poison) prev.poison = true; if (r.fresh) prev.fresh = true; continue; }
+    if (prev) { if (r.poison) prev.poison = true; if (r.fresh) prev.fresh = true; if (r.foreign) prev.foreign = true; continue; }
     const c = {...r};
     seen.set(k, c);
     out.push(c);
@@ -1590,6 +1619,7 @@ function applyModalFilter(samples) {
   return samples.filter(r => {
     if (modalFilter.sentiment === '배탈') { if (!r.poison) return false; }
     else if (modalFilter.sentiment === '냄새') { if (!r.fresh) return false; }
+    else if (modalFilter.sentiment === '이물질') { if (!r.foreign) return false; }
     else if (modalFilter.sentiment !== 'all' && r.sentiment !== modalFilter.sentiment) return false;
     if (modalFilter.channel !== 'all' && r.channel !== modalFilter.channel) return false;
     if (from || to) {
@@ -1609,7 +1639,7 @@ function renderModalReviews() {
   if (!cont) return;
   cont.innerHTML = filtered.length
     ? filtered.map(r => `
-        <div class="review-item ${r.poison ? 'poison' : (r.fresh ? 'fresh' : '')}">
+        <div class="review-item ${r.poison ? 'poison' : (r.fresh ? 'fresh' : (r.foreign ? 'foreign' : ''))}">
           <div class="meta">
             <span class="ch-color-${r.channel}">${SOURCE_LABEL[r.channel] || r.channel}</span> · ${r.date}
             ${r.rating ? ` · ★${r.rating}` : ''}
@@ -1684,6 +1714,7 @@ function openStore(storeName) {
         <span class="modal-chip" data-kind="sentiment" data-val="부정" onclick="setModalFilter('sentiment','부정')" style="color:var(--neg);">부정</span>
         <span class="modal-chip" data-kind="sentiment" data-val="배탈" onclick="setModalFilter('sentiment','배탈')" style="color:#fb923c;">🤢 배탈 ${(s.poison_samples||[]).length}</span>
         <span class="modal-chip" data-kind="sentiment" data-val="냄새" onclick="setModalFilter('sentiment','냄새')" style="color:#06b6d4;">👃 냄새 ${(s.fresh_samples||[]).length}</span>
+        <span class="modal-chip" data-kind="sentiment" data-val="이물질" onclick="setModalFilter('sentiment','이물질')" style="color:#eab308;">📎 이물질 ${(s.foreign_samples||[]).length}</span>
         <span class="modal-divider"></span>
         <span class="label-mini" style="color:var(--accent);">채널</span>
         <span class="modal-chip active" data-kind="channel" data-val="all" onclick="setModalFilter('channel','all')">전체</span>
@@ -1967,7 +1998,8 @@ function applyReviewsFilter() {
     if (rvFilter.sentiment !== 'all') {
       if (rvFilter.sentiment === '배탈') { if (r.p !== 1) return false; }          // 배탈 = 배탈의심만
       else if (rvFilter.sentiment === '신선도') { if (r.fr !== 1) return false; }   // 신선도 = 신선도의심만
-      else if (rvFilter.sentiment === '부정') { if (r.se !== '부정' && r.p !== 1 && r.fr !== 1) return false; }  // 부정 = 부정 + 배탈 + 신선도
+      else if (rvFilter.sentiment === '이물질') { if (r.fo !== 1) return false; }   // 이물질 = 이물질의심만
+      else if (rvFilter.sentiment === '부정') { if (r.se !== '부정' && r.p !== 1 && r.fr !== 1 && r.fo !== 1) return false; }  // 부정 = 부정 + 배탈 + 신선도 + 이물질
       else if (r.se !== rvFilter.sentiment) return false;
     }
     if (rvFilter.rating   !== 'all') {
@@ -2091,7 +2123,10 @@ function reviewRowHtml(r, idx) {
   if (r.w === 'yellow') tags.push('<span class="det-tag warn-yellow">⚠ 워닝(노랑)</span>');
   if (r.p === 1) tags.push('<span class="det-tag poison">🤢 배탈</span>');
   if (r.fr === 1) tags.push('<span class="det-tag fresh">👃 냄새</span>');
+  if (r.fo === 1) tags.push('<span class="det-tag foreign">📎 이물질</span>');
   if (r.u === 1) tags.push('<span class="det-tag rude">🗣 불친절</span>');
+  if (r.sp === 1) tags.push('<span class="det-tag" style="background:rgba(148,163,184,.18);color:#94a3b8;">🚫 도배·집계제외</span>');
+  if (r.gx === 1) tags.push('<span class="det-tag" style="background:rgba(148,163,184,.18);color:#94a3b8;">🔎 구글·집계제외</span>');
   return `
     <div class="review-row" data-rv-idx="${idx}" onclick="toggleReviewRow(${idx})">
       <div class="col-date">${dateShort}</div>
