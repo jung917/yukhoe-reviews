@@ -984,7 +984,7 @@ footer {
       <div class="wk-box"><h3>불만 유형별 건수 <small>이번 기간 대 비교 기간</small></h3>
         <div style="overflow-x:auto"><table class="wk-tbl" id="wk-types"></table></div></div>
       <div class="wk-box"><h3>주별 추이 <small>완결된 주만 · 전사 기준</small></h3>
-        <canvas id="wk-trend" height="230"></canvas>
+        <div style="position:relative;height:240px"><canvas id="wk-trend"></canvas></div>
         <h3 style="margin-top:14px;">채널별 <small>전사 기준</small></h3>
         <table class="wk-tbl" id="wk-ch"></table></div>
     </div>
@@ -2373,7 +2373,7 @@ function renderWeekly() {
   const days = W.days;
   document.getElementById('wk-period').innerHTML =
     `<b>${W.range}</b>${W.partial ? ` · 누적 ${days}일` : ' · 7일'} &nbsp;|&nbsp; 비교 ${W.prange}${W.partial ? ` (지난주 같은 ${days}일)` : ''}` +
-    (wkState.i === 0 ? `<br><span class="wk-note">기준일 ${WK.cutoff} · 오늘 리뷰는 내일 반영, 마지막 날은 리뷰가 하루 이틀 더 들어옵니다</span>` : '');
+    (wkState.i === 0 ? `<br><span class="wk-note">기준일 ${WK.cutoff} · 리뷰가 덜 들어온 날은 다 들어온 뒤 넣음(배민은 하루 이틀 늦음)</span>` : '');
 
   // KPI
   const rate = wkPct(A.bad, A.n), prate = wkPct(A.pbad, A.pn);
@@ -2396,7 +2396,7 @@ function renderWeekly() {
   const critStores = list.filter(s => s.crit.length);
   const repStores = list.filter(s => s.rep.length).sort((a, b) => Math.max(...b.rep.map(t => b.types[t])) - Math.max(...a.rep.map(t => a.types[t])));
   const againStores = list.filter(s => s.again.length);
-  const tdiff = Object.keys({ ...A.t, ...A.pt }).filter(t => t !== '기타 불만' && t !== '칭찬(별점만 낮음)')
+  const tdiff = Object.keys({ ...A.t, ...A.pt }).filter(t => !['기타 불만', '칭찬(별점만 낮음)', '글 없음'].includes(t))
     .map(t => [t, (A.t[t] || 0) - (A.pt[t] || 0)]).sort((a, b) => b[1] - a[1]);
   const li = [];
   li.push(`불만 리뷰 ${wkF(A.bad)}건(${rate == null ? '-' : rate.toFixed(2)}%), 비교 기간 ${wkF(A.pbad)}건(${prate == null ? '-' : prate.toFixed(2)}%)`);
@@ -2428,7 +2428,7 @@ function renderWeekly() {
       `<td class="num">${s.bad}/${wkF(s.n)}</td><td class="num">${s.pbad}/${wkF(s.pn)}</td><td>${(s.dept || []).join(', ')}</td></tr>`;
     if (wkState.open === s.s) {
       h += `<tr class="wk-detail"><td colspan="8">` + (s.rv.length ? s.rv.map(r =>
-        `<div class="wk-rv"><div class="m">${r.d} · ${WK.ch_name[r.ch] || r.ch} · ${r.r ? '별점 ' + r.r : '별점 없음'} · ${r.ty.map(t => `<span class="tg ${(t === '배탈·건강이상' || t === '이물·위생') ? 'crit' : ''}">${t}</span>`).join('')}</div>${wkEsc(r.t)}</div>`).join('')
+        `<div class="wk-rv"><div class="m">${r.d} · ${WK.ch_name[r.ch] || r.ch} · ${r.r ? '별점 ' + r.r : '별점 없음'} · ${r.ty.map(t => `<span class="tg ${(t === '배탈·건강이상' || t === '이물·위생') ? 'crit' : ''}">${t}</span>`).join('')}</div>${r.t ? wkEsc(r.t) : '<i style="color:var(--text-muted)">(글 없이 별점만 남김)</i>'}</div>`).join('')
         : '원문 없음') + `</td></tr>`;
     }
   }
@@ -2476,11 +2476,11 @@ function renderWeekly() {
 
   wkDrawTrend();
   document.getElementById('wk-foot').innerHTML =
-    '· 주 = 월요일~일요일. 이번 주는 월요일부터 기준일(어제)까지 누적일만 보고, 지난주 같은 요일 수와 비교<br>' +
-    '· 불만 리뷰 = 별점 3점 이하 또는 감성 부정(네이버는 별점이 없어 감성만). 리뷰 폭탄·여러 매장 도배 글은 뺌<br>' +
-    '· 배탈·건강이상, 이물·위생, 신선도·냄새, 응대·서비스(불친절)는 매장별 탭과 같은 판정, 나머지 유형은 주간 보고와 같은 낱말 규칙. 한 리뷰가 여러 유형에 걸리면 모두 셈<br>' +
-    '· 긴급 = 배탈·이물 1건 이상 또는 같은 유형 3건 이상 / 주의 = 신선도·냄새 1건 이상, 같은 유형 2건, 불만 3건 이상이면서 불만률이 전사의 2배 이상<br>' +
-    '· 반복 = 한 매장에서 같은 유형 불만이 그 기간 안에 2건 이상 / 지난주에도 = 비교 기간에도 같은 유형이 1건 이상<br>' +
+    '· 주 = 월요일~일요일. 이번 주는 월요일부터 기준일까지 누적일만 보고, 지난주 같은 요일 수와 비교. 기준일 = 리뷰가 평소(앞 14일 중앙값)의 70% 이상 들어온 마지막 날(배민은 하루 이틀 늦게 들어옴)<br>' +
+    '· 불만 리뷰 = 별점 3점 이하 또는 감성 부정(네이버는 별점이 없어 감성만). 글 없이 별점만 남긴 리뷰도 리뷰 수·별점·불만에 넣음(유형은 글 없음). 리뷰 폭탄·여러 매장 도배 글은 뺌<br>' +
+    '· 배탈·건강이상, 이물·위생, 신선도·냄새, 응대·서비스(불친절)는 매장별 탭과 같은 판정을 불만 리뷰에만 적용(그래서 매장별 탭 건수보다 적을 수 있음), 이물 중 연어 가시·뼈만 나온 것은 가시·뼈(손질)로 분리, 나머지 유형은 주간 보고와 같은 낱말 규칙. 한 리뷰가 여러 유형에 걸리면 모두 셈<br>' +
+    '· 긴급 = 배탈·이물 1건 이상 또는 같은 유형 3건 이상 / 주의 = 신선도·냄새 또는 가시·뼈 1건 이상, 같은 유형 2건, 불만 3건 이상이면서 불만률이 전사의 2배 이상<br>' +
+    '· 반복 = 한 매장에서 같은 유형 불만이 그 기간 안에 2건 이상 / 지난주에도 = 지난주 7일 전체에 같은 유형이 1건 이상<br>' +
     '· 배달 리뷰 전량 수집은 9월부터라 8/31 주부터 보여 줌 · 자료 생성 ' + WK.generated_at.replace('T', ' ');
 }
 function wkToggle(s) { wkState.open = wkState.open === s ? null : s; renderWeekly(); }
@@ -2513,7 +2513,6 @@ function wkDrawTrend() {
       }
     }
   });
-  cv.parentElement.style.height = 'auto'; cv.style.height = '230px';
 }
 function wkCsv() {
   const W = WK.weeks[wkState.i];
