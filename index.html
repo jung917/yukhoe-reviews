@@ -14,6 +14,7 @@ window.__GATE = (function () {
     var u = String(url);
     if (u.indexOf('dashboard.json') !== -1) return ready.then(function () { return jsonResp(DATA['reviews_dashboard']); });
     if (u.indexOf('reviews_all.json') !== -1) return ready.then(function () { return jsonResp(DATA['reviews_all']); });
+    if (u.indexOf('weekly.json') !== -1) return ready.then(function () { return jsonResp(DATA['reviews_weekly']); });
     return origFetch ? origFetch(url, opts) : Promise.reject(new Error('fetch unavailable'));
   };
   return { setData: function (k, v) { DATA[k] = v; }, unlock: function () { _resolve(); } };
@@ -666,6 +667,57 @@ footer {
   font-size: 12px; font-variant-numeric: tabular-nums;
 }
 .rv-pg-jump-label { font-size: 11px; color: var(--text-muted); margin-left: 6px; }
+/* ─── 주간 조치 탭 (2026-12-15) ─── */
+.wk-bar { position: sticky; top: 0; z-index: 20; background: var(--bg-primary); padding: 10px 0 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+.wk-bar select { padding: 7px 10px; border-radius: 6px; background: var(--bg-elev); color: var(--text-primary); border: 1px solid var(--border); font-size: 13px; }
+.wk-bar select#wk-week { font-weight: 700; min-width: 210px; }
+.wk-period { font-size: 12px; color: var(--text-secondary); margin-left: 6px; line-height: 1.5; }
+.wk-period b { color: var(--text-primary); }
+.wk-note { font-size: 12px; color: #facc15; }
+.wk-kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 18px; }
+@media (max-width: 1200px) { .wk-kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 700px)  { .wk-kpis { grid-template-columns: repeat(2, 1fr); } }
+.wk-kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.wk-kpi .lb { font-size: 12px; color: var(--text-secondary); }
+.wk-kpi .v { font-size: 24px; font-weight: 800; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.wk-kpi .d { font-size: 12px; color: var(--text-muted); }
+.wk-kpi.red { border-color: var(--neg); background: var(--warn-red-bg); }
+.up-bad { color: var(--neg); font-weight: 700; } .dn-good { color: var(--pos); font-weight: 700; }
+.wk-summary { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; font-size: 14px; }
+.wk-summary li { margin: 3px 0; }
+.wk-summary ul { margin: 0; padding-left: 18px; }
+.wk-grid2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-bottom: 18px; }
+@media (max-width: 1100px) { .wk-grid2 { grid-template-columns: 1fr; } }
+.wk-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.wk-box h3 { margin: 0 0 10px; font-size: 15px; }
+.wk-box h3 small { font-weight: 400; color: var(--text-muted); font-size: 12px; margin-left: 6px; }
+.wk-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.wk-chip { border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-secondary); border-radius: 14px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
+.wk-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.wk-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.wk-tbl th, .wk-tbl td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.wk-tbl th { color: var(--text-secondary); font-weight: 600; font-size: 12px; white-space: nowrap; }
+.wk-tbl td.num, .wk-tbl th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wk-tbl tr.st-row { cursor: pointer; }
+.wk-tbl tr.st-row:hover { background: var(--bg-elev); }
+.lv { display: inline-block; padding: 1px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.lv.u { background: var(--neg); color: #fff; } .lv.w { background: #f59e0b; color: #000; }
+.tg { display: inline-block; padding: 0 6px; margin: 1px 2px 1px 0; border-radius: 6px; font-size: 11px; background: var(--bg-elev); border: 1px solid var(--border); color: var(--text-secondary); white-space: nowrap; }
+.tg.crit { background: var(--warn-red-bg); border-color: var(--neg); color: var(--neg); font-weight: 700; }
+.tg.again { border-color: #facc15; color: #facc15; }
+.wk-detail td { background: var(--bg-elev); }
+.wk-rv { padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+.wk-rv:last-child { border-bottom: none; }
+.wk-rv .m { font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
+.wk-depts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+@media (max-width: 1300px) { .wk-depts { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 700px)  { .wk-depts { grid-template-columns: 1fr; } }
+.wk-dept h4 { margin: 0 0 6px; font-size: 14px; display: flex; justify-content: space-between; }
+.wk-dept h4 span { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+.wk-dept .todo { font-size: 12px; color: var(--text-secondary); margin: 8px 0 4px; font-weight: 600; }
+.wk-btn { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-primary); cursor: pointer; font-size: 12px; }
+.wk-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.wk-foot { font-size: 12px; color: var(--text-muted); line-height: 1.7; }
 </style>
 </head>
 <body>
@@ -685,6 +737,7 @@ footer {
 <div class="tab-nav">
   <button class="tab-btn active" data-tab="stores" onclick="switchTab('stores')">🏪 매장별 대시보드</button>
   <button class="tab-btn" data-tab="reviews" onclick="switchTab('reviews')">📜 전체 리뷰</button>
+  <button class="tab-btn" data-tab="weekly" onclick="switchTab('weekly')">🗓 주간 조치</button>
   <button class="tab-btn" data-tab="daily" onclick="switchTab('daily')">📅 일자별</button>
 </div>
 
@@ -901,6 +954,47 @@ footer {
       <span class="reviews-status" id="daily-status" style="margin-left:14px;"></span>
     </div>
     <div id="daily-table-wrap" style="overflow-x:auto;"></div>
+  </div>
+</div>
+
+<!-- Tab: 주간 조치 (2026-12-15) -->
+<div id="tab-weekly" class="tab-section hidden">
+  <div class="wk-bar">
+    <select id="wk-week" onchange="wkSet('i', +this.value)"></select>
+    <select id="wk-tp" onchange="wkSet('tp', this.value)"><option value="all">직영+가맹</option><option value="직영">직영</option><option value="가맹">가맹</option></select>
+    <select id="wk-rg" onchange="wkSet('rg', this.value)"><option value="all">전체 권역</option></select>
+    <select id="wk-dept" onchange="wkSet('dept', this.value)"><option value="all">전체 부서</option></select>
+    <span class="wk-period" id="wk-period"></span>
+  </div>
+  <div id="wk-loading" class="empty">주간 자료 불러오는 중…</div>
+  <div id="wk-body" class="hidden">
+    <div class="wk-kpis" id="wk-kpis"></div>
+    <div class="wk-summary" id="wk-summary"></div>
+
+    <div class="wk-box" style="margin-bottom:18px;">
+      <h3>조치 대상 매장 <small>매장을 누르면 해당 기간 불만 리뷰 원문이 펼쳐집니다</small>
+        <button class="wk-btn" style="float:right" onclick="wkCsv()">CSV 내려받기</button></h3>
+      <div class="wk-chips" id="wk-chips"></div>
+      <div style="overflow-x:auto"><table class="wk-tbl" id="wk-action"></table></div>
+    </div>
+
+    <div class="wk-depts" id="wk-depts"></div>
+
+    <div class="wk-grid2">
+      <div class="wk-box"><h3>불만 유형별 건수 <small>이번 기간 대 비교 기간</small></h3>
+        <div style="overflow-x:auto"><table class="wk-tbl" id="wk-types"></table></div></div>
+      <div class="wk-box"><h3>주별 추이 <small>완결된 주만 · 전사 기준</small></h3>
+        <canvas id="wk-trend" height="230"></canvas>
+        <h3 style="margin-top:14px;">채널별 <small>전사 기준</small></h3>
+        <table class="wk-tbl" id="wk-ch"></table></div>
+    </div>
+
+    <div class="wk-box" style="margin-bottom:18px;">
+      <h3>리뷰 수 변화가 큰 매장 <small>비교 기간 리뷰 20건 이상 · 수집 끊김이나 리뷰 행사 종료 확인용</small></h3>
+      <div style="overflow-x:auto"><table class="wk-tbl" id="wk-drop"></table></div>
+    </div>
+
+    <div class="wk-foot" id="wk-foot"></div>
   </div>
 </div>
 
@@ -1947,6 +2041,7 @@ function switchTab(name) {
     loadReviews();
   }
   if (name === 'daily' && !dailyInited) initDaily();
+  if (name === 'weekly') { if (!WK) loadWeekly(); else if (wkChart) wkChart.resize(); }
 }
 
 async function loadReviews() {
@@ -2198,7 +2293,247 @@ bindRvChips('.rv-stype-chip',   'rvStype',   'stype');
 
 load();
 </script>
-<script>function __embedInit(){var x=(location.hash||"").replace("#","");if(x==="stores"||x==="reviews"||x==="daily"){switchTab(x);}var q=new URLSearchParams(location.search);if(q.get("embed")!=null||window.self!==window.top){var hd=document.querySelector("header");if(hd)hd.style.display="none";var tn=document.querySelector(".tab-nav");if(tn)tn.style.display="none";document.body.style.paddingTop="6px";}var st=q.get("store");if(st){var tryFill=function(n){var el=document.getElementById("rv-search");if(el){el.value=st;el.dispatchEvent(new Event("input",{bubbles:true}));if(typeof renderReviews==="function")try{renderReviews();}catch(e){}}if(n>0)setTimeout(function(){tryFill(n-1);},700);};tryFill(6);}}window.addEventListener("load",__embedInit);window.addEventListener("hashchange",function(){var x=(location.hash||"").replace("#","");if(x==="stores"||x==="reviews"||x==="daily"){switchTab(x);}});</script>
+<script>function __embedInit(){var x=(location.hash||"").replace("#","");if(x==="stores"||x==="reviews"||x==="daily"||x==="weekly"){switchTab(x);}var q=new URLSearchParams(location.search);if(q.get("embed")!=null||window.self!==window.top){var hd=document.querySelector("header");if(hd)hd.style.display="none";var tn=document.querySelector(".tab-nav");if(tn)tn.style.display="none";document.body.style.paddingTop="6px";}var st=q.get("store");if(st){var tryFill=function(n){var el=document.getElementById("rv-search");if(el){el.value=st;el.dispatchEvent(new Event("input",{bubbles:true}));if(typeof renderReviews==="function")try{renderReviews();}catch(e){}}if(n>0)setTimeout(function(){tryFill(n-1);},700);};tryFill(6);}}window.addEventListener("load",__embedInit);window.addEventListener("hashchange",function(){var x=(location.hash||"").replace("#","");if(x==="stores"||x==="reviews"||x==="daily"||x==="weekly"){switchTab(x);}});</script>
+<script>
+/* ─── 주간 조치 탭 (2026-12-15) · 자료 weekly.json(weekly_review_build.py) ─── */
+let WK = null, wkLoading = false, wkChart = null;
+const wkState = { i: 0, tp: 'all', rg: 'all', dept: 'all', chip: 'act', open: null };
+const WK_TODO = {
+  '품질·위생': ['배탈·이물 매장은 당일 연락, 같은 날 다른 주문 이상 여부 확인', '원재료 보관 온도·해동·손질 상태 점검', '지난주에도 나온 매장은 방문 점검'],
+  '매장 운영': ['같은 유형 반복 매장 SV 전화·방문 점검', '누락은 포장 마감 확인 절차, 포장 파손은 용기·담는 방법 확인', '불친절·응대 건은 리뷰 답글과 고객 연락 여부 확인'],
+  '메뉴 개발': ['맛·양 불만 원문에서 메뉴 이름 확인', '같은 메뉴가 여러 매장에서 나오면 규격·레시피 확인', '한 매장에서만 나오면 매장 운영에 넘김'],
+  '마케팅': ['가격·앱 주문 오류 원문 확인', '리뷰 수가 크게 줄어든 매장은 수집 끊김·리뷰 행사 종료 확인', '별점 추이 이상 채널 확인'],
+};
+const wkEsc = s => (typeof escapeHtml === 'function') ? escapeHtml(s == null ? '' : String(s)) : String(s == null ? '' : s);
+const wkF = n => (n == null ? '-' : Number(n).toLocaleString('ko-KR'));
+const wkPct = (a, b) => b ? a / b * 100 : null;
+function wkDiff(c, p, goodDown = true, unit = '') {
+  if (c == null || p == null) return '';
+  const d = c - p;
+  if (Math.abs(d) < 1e-9) return '<span>변화 없음</span>';
+  const bad = goodDown ? d > 0 : d < 0;
+  const txt = (d > 0 ? '+' : '') + (unit === '%p' ? d.toFixed(2) : unit === '점' ? d.toFixed(2) : wkF(d)) + unit;
+  return `<span class="${bad ? 'up-bad' : 'dn-good'}">${txt}</span>`;
+}
+
+async function loadWeekly() {
+  if (WK || wkLoading) return;
+  wkLoading = true;
+  try {
+    const res = await fetch('weekly.json?t=' + Date.now(), { cache: 'no-store' });
+    WK = await res.json();
+    const sel = document.getElementById('wk-week');
+    sel.innerHTML = WK.weeks.map((w, i) => `<option value="${i}">${w.label}${i === 0 ? ' · 이번 주' : ''}</option>`).join('');
+    const rgs = new Set();
+    WK.weeks.forEach(w => w.stores.forEach(s => s.rg && rgs.add(s.rg)));
+    document.getElementById('wk-rg').innerHTML = '<option value="all">전체 권역</option>' +
+      [...rgs].sort((a, b) => a.localeCompare(b, 'ko')).map(r => `<option>${r}</option>`).join('');
+    document.getElementById('wk-dept').innerHTML = '<option value="all">전체 부서</option>' +
+      Object.keys(WK.depts).map(d => `<option>${d}</option>`).join('');
+    // 이번 주 자료가 하나도 없으면(수집 전) 지난주를 기본으로
+    wkState.i = (WK.weeks[0] && WK.weeks[0].cur.n > 0) ? 0 : 1;
+    sel.value = wkState.i;
+    document.getElementById('wk-loading').classList.add('hidden');
+    document.getElementById('wk-body').classList.remove('hidden');
+    renderWeekly();
+  } catch (e) {
+    document.getElementById('wk-loading').textContent = '주간 자료를 불러오지 못했습니다: ' + e.message;
+  } finally { wkLoading = false; }
+}
+function wkSet(k, v) { wkState[k] = v; if (k !== 'chip') wkState.open = null; renderWeekly(); }
+
+function wkStores(W) {
+  return W.stores.filter(s => (wkState.tp === 'all' || s.tp === wkState.tp) && (wkState.rg === 'all' || s.rg === wkState.rg));
+}
+function wkAgg(list) {
+  const a = { n: 0, bad: 0, ss: 0, sc: 0, pn: 0, pbad: 0, pss: 0, psc: 0, t: {}, pt: {} };
+  for (const s of list) {
+    a.n += s.n; a.bad += s.bad; a.ss += s.ss || 0; a.sc += s.sc || 0;
+    a.pn += s.pn; a.pbad += s.pbad; a.pss += s.pss || 0; a.psc += s.psc || 0;
+    for (const [k, v] of Object.entries(s.types || {})) a.t[k] = (a.t[k] || 0) + v;
+    for (const [k, v] of Object.entries(s.ptypes || {})) a.pt[k] = (a.pt[k] || 0) + v;
+  }
+  return a;
+}
+function wkInDept(s) { return wkState.dept === 'all' || (s.dept || []).includes(wkState.dept); }
+const WK_CHIPS = [
+  ['act', '조치 대상(긴급+주의)', s => s.lv],
+  ['urgent', '긴급', s => s.lv === '긴급'],
+  ['crit', '배탈·이물', s => s.crit.length > 0],
+  ['rep', '같은 유형 반복', s => s.rep.length > 0],
+  ['again', '지난주에도 같은 유형', s => s.again.length > 0],
+  ['any', '불만 있는 모든 매장', s => s.bad > 0 || Object.keys(s.types).length > 0],
+];
+
+function renderWeekly() {
+  if (!WK) return;
+  const W = WK.weeks[wkState.i];
+  const list = wkStores(W);
+  const A = wkAgg(list);
+  const days = W.days;
+  document.getElementById('wk-period').innerHTML =
+    `<b>${W.range}</b>${W.partial ? ` · 누적 ${days}일` : ' · 7일'} &nbsp;|&nbsp; 비교 ${W.prange}${W.partial ? ` (지난주 같은 ${days}일)` : ''}` +
+    (wkState.i === 0 ? `<br><span class="wk-note">기준일 ${WK.cutoff} · 오늘 리뷰는 내일 반영, 마지막 날은 리뷰가 하루 이틀 더 들어옵니다</span>` : '');
+
+  // KPI
+  const rate = wkPct(A.bad, A.n), prate = wkPct(A.pbad, A.pn);
+  const star = A.sc ? A.ss / A.sc : null, pstar = A.psc ? A.pss / A.psc : null;
+  const crit = (A.t['배탈·건강이상'] || 0) + (A.t['이물·위생'] || 0);
+  const pcrit = (A.pt['배탈·건강이상'] || 0) + (A.pt['이물·위생'] || 0);
+  const nu = list.filter(s => s.lv === '긴급').length, nw = list.filter(s => s.lv === '주의').length;
+  const nrep = list.filter(s => s.rep.length).length;
+  const k = (lb, v, d, cls = '') => `<div class="wk-kpi ${cls}"><div class="lb">${lb}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+  document.getElementById('wk-kpis').innerHTML =
+    k('리뷰 수', wkF(A.n), `비교 ${wkF(A.pn)} · ${wkDiff(A.n, A.pn, false)}`) +
+    k('평균 별점', star ? star.toFixed(2) : '-', `비교 ${pstar ? pstar.toFixed(2) : '-'} · ${wkDiff(star, pstar, false, '점')}`) +
+    k('불만 리뷰', `${wkF(A.bad)} <span style="font-size:14px">(${rate == null ? '-' : rate.toFixed(2) + '%'})</span>`, `비교 ${wkF(A.pbad)}(${prate == null ? '-' : prate.toFixed(2) + '%'}) · ${wkDiff(rate, prate, true, '%p')}`) +
+    k('배탈·이물', wkF(crit), `배탈 ${A.t['배탈·건강이상'] || 0} · 이물 ${A.t['이물·위생'] || 0} · 비교 ${pcrit}`, crit ? 'red' : '') +
+    k('신선도·냄새', wkF(A.t['신선도·냄새'] || 0), `비교 ${A.pt['신선도·냄새'] || 0} · ${wkDiff(A.t['신선도·냄새'] || 0, A.pt['신선도·냄새'] || 0)}`) +
+    k('조치 대상 매장', `${nu + nw}곳`, `긴급 ${nu} · 주의 ${nw} · 반복 ${nrep}`, nu ? 'red' : '');
+
+  // 요약
+  const sn = s => s.br.replace('육회바른연어 ', '');
+  const critStores = list.filter(s => s.crit.length);
+  const repStores = list.filter(s => s.rep.length).sort((a, b) => Math.max(...b.rep.map(t => b.types[t])) - Math.max(...a.rep.map(t => a.types[t])));
+  const againStores = list.filter(s => s.again.length);
+  const tdiff = Object.keys({ ...A.t, ...A.pt }).filter(t => t !== '기타 불만' && t !== '칭찬(별점만 낮음)')
+    .map(t => [t, (A.t[t] || 0) - (A.pt[t] || 0)]).sort((a, b) => b[1] - a[1]);
+  const li = [];
+  li.push(`불만 리뷰 ${wkF(A.bad)}건(${rate == null ? '-' : rate.toFixed(2)}%), 비교 기간 ${wkF(A.pbad)}건(${prate == null ? '-' : prate.toFixed(2)}%)`);
+  if (critStores.length) li.push(`<b style="color:var(--neg)">배탈·이물 ${critStores.length}곳</b>: ` + critStores.slice(0, 8).map(s => `${sn(s)}(${s.crit.map(t => t.split('·')[0] + ' ' + s.types[t]).join(', ')})`).join(', ') + (critStores.length > 8 ? ` 외 ${critStores.length - 8}곳` : ''));
+  else li.push('배탈·이물 의심 리뷰 없음');
+  if (repStores.length) li.push(`같은 유형 반복 ${repStores.length}곳: ` + repStores.slice(0, 5).map(s => `${sn(s)}(${s.rep.map(t => t + ' ' + s.types[t]).join(', ')})`).join(', '));
+  if (againStores.length) li.push(`지난주에도 같은 유형이 나온 매장 ${againStores.length}곳: ` + againStores.slice(0, 6).map(s => `${sn(s)}(${s.again.join(', ')})`).join(', '));
+  if (tdiff.length && tdiff[0][1] > 0) li.push(`가장 많이 늘어난 유형: ${tdiff[0][0]} +${tdiff[0][1]}건` + (tdiff[1] && tdiff[1][1] > 0 ? `, ${tdiff[1][0]} +${tdiff[1][1]}건` : ''));
+  if (W.partial) li.push(`이번 주는 누적 ${days}일 기준입니다. 같은 요일 수의 지난주와 비교합니다.`);
+  document.getElementById('wk-summary').innerHTML = '<ul>' + li.map(x => `<li>${x}</li>`).join('') + '</ul>';
+
+  // 조치 대상 표
+  document.getElementById('wk-chips').innerHTML = WK_CHIPS.map(([id, lb, f]) =>
+    `<span class="wk-chip ${wkState.chip === id ? 'on' : ''}" onclick="wkSet('chip','${id}')">${lb} ${list.filter(s => f(s) && wkInDept(s)).length}</span>`).join('');
+  const cf = WK_CHIPS.find(c => c[0] === wkState.chip)[2];
+  const rows = list.filter(s => cf(s) && wkInDept(s));
+  const typeTags = s => WK.type_order.filter(t => s.types[t]).map(t => {
+    const c = s.types[t];
+    const cls = (t === '배탈·건강이상' || t === '이물·위생') ? 'crit' : (s.again.includes(t) ? 'again' : '');
+    return `<span class="tg ${cls}">${t} ${c}${s.again.includes(t) ? ' · 지난주에도' : ''}</span>`;
+  }).join('');
+  let h = `<thead><tr><th>등급</th><th>매장</th><th>권역·구분</th><th>사유</th><th>불만 유형</th><th class="num">불만/리뷰</th><th class="num">비교 기간</th><th>담당 부서</th></tr></thead><tbody>`;
+  if (!rows.length) h += `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:20px">해당 매장 없음</td></tr>`;
+  for (const s of rows) {
+    const lv = s.lv === '긴급' ? '<span class="lv u">긴급</span>' : s.lv === '주의' ? '<span class="lv w">주의</span>' : '';
+    const id = 'wkd-' + s.s.replace(/\W/g, '_');
+    h += `<tr class="st-row" onclick="wkToggle('${wkEsc(s.s).replace(/'/g, "\\'")}')"><td>${lv}</td><td><b>${wkEsc(sn(s))}</b></td><td>${wkEsc(s.rg)} · ${wkEsc(s.tp)}</td>` +
+      `<td>${wkEsc(s.why.join(' / ')) || '-'}</td><td>${typeTags(s)}</td>` +
+      `<td class="num">${s.bad}/${wkF(s.n)}</td><td class="num">${s.pbad}/${wkF(s.pn)}</td><td>${(s.dept || []).join(', ')}</td></tr>`;
+    if (wkState.open === s.s) {
+      h += `<tr class="wk-detail"><td colspan="8">` + (s.rv.length ? s.rv.map(r =>
+        `<div class="wk-rv"><div class="m">${r.d} · ${WK.ch_name[r.ch] || r.ch} · ${r.r ? '별점 ' + r.r : '별점 없음'} · ${r.ty.map(t => `<span class="tg ${(t === '배탈·건강이상' || t === '이물·위생') ? 'crit' : ''}">${t}</span>`).join('')}</div>${wkEsc(r.t)}</div>`).join('')
+        : '원문 없음') + `</td></tr>`;
+    }
+  }
+  document.getElementById('wk-action').innerHTML = h + '</tbody>';
+
+  // 부서별 카드
+  const depts = Object.entries(WK.depts).filter(([d]) => wkState.dept === 'all' || d === wkState.dept);
+  document.getElementById('wk-depts').style.gridTemplateColumns = depts.length === 1 ? '1fr' : '';
+  document.getElementById('wk-depts').innerHTML = depts.map(([d, ts]) => {
+    const c = ts.reduce((x, t) => x + (A.t[t] || 0), 0), p = ts.reduce((x, t) => x + (A.pt[t] || 0), 0);
+    const top = list.map(s => [s, ts.reduce((x, t) => x + (s.types[t] || 0), 0)]).filter(x => x[1] > 0)
+      .sort((a, b) => b[1] - a[1] || (a[0].lv ? 0 : 1) - (b[0].lv ? 0 : 1)).slice(0, 6);
+    return `<div class="wk-box wk-dept"><h4>${d}<span>${wkF(c)}건 · 비교 ${wkF(p)} ${wkDiff(c, p)}</span></h4>
+      <table class="wk-tbl">${ts.map(t => `<tr><td>${t}</td><td class="num">${A.t[t] || 0}</td><td class="num">${wkDiff(A.t[t] || 0, A.pt[t] || 0)}</td></tr>`).join('')}</table>
+      <div class="todo">확인할 매장</div>
+      ${top.length ? top.map(([s, n]) => `<div style="font-size:12px;cursor:pointer" onclick="wkFocus('${wkEsc(s.s).replace(/'/g, "\\'")}')">${s.lv ? (s.lv === '긴급' ? '<span class="lv u">긴급</span> ' : '<span class="lv w">주의</span> ') : ''}<b>${wkEsc(sn(s))}</b> ${ts.filter(t => s.types[t]).map(t => t + ' ' + s.types[t]).join(', ')}</div>`).join('') : '<div style="font-size:12px;color:var(--text-muted)">없음</div>'}
+      <div class="todo">조치</div><ul style="margin:0;padding-left:16px;font-size:12px;color:var(--text-secondary)">${WK_TODO[d].map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+  }).join('');
+
+  // 유형 표
+  const tlist = WK.type_order.filter(t => (A.t[t] || A.pt[t]) && (wkState.dept === 'all' || (WK.depts[wkState.dept] || []).includes(t)));
+  const tmax = Math.max(1, ...tlist.map(t => A.t[t] || 0));
+  document.getElementById('wk-types').innerHTML = `<thead><tr><th>유형</th><th>부서</th><th class="num">이번</th><th></th><th class="num">비교</th><th class="num">증감</th><th class="num">매장 수</th></tr></thead><tbody>` +
+    tlist.map(t => {
+      const dep = Object.keys(WK.depts).find(d => WK.depts[d].includes(t)) || '-';
+      const ns = list.filter(s => s.types[t]).length;
+      const w = Math.round((A.t[t] || 0) / tmax * 120);
+      const col = (t === '배탈·건강이상' || t === '이물·위생') ? 'var(--neg)' : 'var(--accent)';
+      return `<tr><td>${t}</td><td>${dep}</td><td class="num"><b>${A.t[t] || 0}</b></td><td><div style="height:10px;width:${w}px;background:${col};border-radius:3px;opacity:.8"></div></td><td class="num">${A.pt[t] || 0}</td><td class="num">${wkDiff(A.t[t] || 0, A.pt[t] || 0)}</td><td class="num">${ns}</td></tr>`;
+    }).join('') + '</tbody>';
+
+  // 채널 표(전사)
+  const chs = Object.keys({ ...W.cur.ch, ...W.pre.ch }).sort((a, b) => ((W.cur.ch[b] || {}).n || 0) - ((W.cur.ch[a] || {}).n || 0));
+  document.getElementById('wk-ch').innerHTML = `<thead><tr><th>채널</th><th class="num">리뷰</th><th class="num">비교</th><th class="num">별점</th><th class="num">불만률</th></tr></thead><tbody>` +
+    chs.map(c => { const x = W.cur.ch[c] || { n: 0, bad: 0 }, y = W.pre.ch[c] || { n: 0, bad: 0 };
+      return `<tr><td>${WK.ch_name[c] || c}</td><td class="num">${wkF(x.n)}</td><td class="num">${wkF(y.n)}</td><td class="num">${x.star ? x.star.toFixed(2) : '-'}</td><td class="num">${x.n ? (x.bad / x.n * 100).toFixed(1) + '%' : '-'}</td></tr>`; }).join('') + '</tbody>' +
+    `<tfoot><tr><td colspan="5" style="font-size:11px;color:var(--text-muted)">땡겨요는 별점이 1점·5점뿐이라 불만률을 다른 채널과 비교하지 않음 · 네이버는 별점이 없어 감성 판정으로 셈</td></tr></tfoot>`;
+
+  // 리뷰 수 변화
+  const drops = list.filter(s => s.pn >= 20).map(s => [s, s.n / s.pn]).filter(x => x[1] <= 0.5 || x[1] >= 2)
+    .sort((a, b) => a[1] - b[1]).slice(0, 15);
+  document.getElementById('wk-drop').innerHTML = `<thead><tr><th>매장</th><th>권역·구분</th><th class="num">이번</th><th class="num">비교</th><th class="num">변화</th></tr></thead><tbody>` +
+    (drops.length ? drops.map(([s, r]) => `<tr><td>${wkEsc(sn(s))}</td><td>${wkEsc(s.rg)} · ${wkEsc(s.tp)}</td><td class="num">${wkF(s.n)}</td><td class="num">${wkF(s.pn)}</td><td class="num"><span class="${r < 1 ? 'up-bad' : ''}">${((r - 1) * 100).toFixed(0)}%</span></td></tr>`).join('')
+      : `<tr><td colspan="5" style="color:var(--text-muted)">절반 이하로 줄거나 두 배 이상 늘어난 매장 없음</td></tr>`) + '</tbody>';
+
+  wkDrawTrend();
+  document.getElementById('wk-foot').innerHTML =
+    '· 주 = 월요일~일요일. 이번 주는 월요일부터 기준일(어제)까지 누적일만 보고, 지난주 같은 요일 수와 비교<br>' +
+    '· 불만 리뷰 = 별점 3점 이하 또는 감성 부정(네이버는 별점이 없어 감성만). 리뷰 폭탄·여러 매장 도배 글은 뺌<br>' +
+    '· 배탈·건강이상, 이물·위생, 신선도·냄새, 응대·서비스(불친절)는 매장별 탭과 같은 판정, 나머지 유형은 주간 보고와 같은 낱말 규칙. 한 리뷰가 여러 유형에 걸리면 모두 셈<br>' +
+    '· 긴급 = 배탈·이물 1건 이상 또는 같은 유형 3건 이상 / 주의 = 신선도·냄새 1건 이상, 같은 유형 2건, 불만 3건 이상이면서 불만률이 전사의 2배 이상<br>' +
+    '· 반복 = 한 매장에서 같은 유형 불만이 그 기간 안에 2건 이상 / 지난주에도 = 비교 기간에도 같은 유형이 1건 이상<br>' +
+    '· 배달 리뷰 전량 수집은 9월부터라 8/31 주부터 보여 줌 · 자료 생성 ' + WK.generated_at.replace('T', ' ');
+}
+function wkToggle(s) { wkState.open = wkState.open === s ? null : s; renderWeekly(); }
+function wkFocus(s) {
+  wkState.chip = 'any'; wkState.open = s; renderWeekly();
+  const t = document.getElementById('wk-action'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function wkDrawTrend() {
+  const T = WK.trend, cv = document.getElementById('wk-trend');
+  if (!cv || typeof Chart === 'undefined') return;
+  if (wkChart) wkChart.destroy();
+  const css = getComputedStyle(document.body);
+  const tc = css.getPropertyValue('--text-secondary').trim() || '#999';
+  wkChart = new Chart(cv, {
+    data: {
+      labels: T.map(x => x.w),
+      datasets: [
+        { type: 'bar', label: '배탈·이물(건)', data: T.map(x => x.crit), backgroundColor: 'rgba(239,68,68,.75)', yAxisID: 'y' },
+        { type: 'bar', label: '신선도·냄새(건)', data: T.map(x => x.fresh), backgroundColor: 'rgba(245,158,11,.6)', yAxisID: 'y' },
+        { type: 'line', label: '불만률(%)', data: T.map(x => x.rate), borderColor: '#94a3b8', backgroundColor: '#94a3b8', yAxisID: 'y2', tension: .25, pointRadius: 3 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'top', labels: { color: tc, boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        x: { ticks: { color: tc, font: { size: 10 } }, grid: { display: false } },
+        y: { beginAtZero: true, ticks: { color: tc }, title: { display: true, text: '건', color: tc } },
+        y2: { position: 'right', beginAtZero: true, ticks: { color: tc }, grid: { display: false }, title: { display: true, text: '%', color: tc } },
+      }
+    }
+  });
+  cv.parentElement.style.height = 'auto'; cv.style.height = '230px';
+}
+function wkCsv() {
+  const W = WK.weeks[wkState.i];
+  const cf = WK_CHIPS.find(c => c[0] === wkState.chip)[2];
+  const rows = wkStores(W).filter(s => cf(s) && wkInDept(s));
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const lines = [['기간', '등급', '매장', '권역', '구분', '사유', '불만 유형', '불만', '리뷰', '비교 불만', '비교 리뷰', '지난주에도', '담당 부서', '불만 원문'].map(q).join(',')];
+  for (const s of rows) {
+    lines.push([W.range, s.lv, s.br, s.rg, s.tp, s.why.join(' / '),
+      WK.type_order.filter(t => s.types[t]).map(t => t + ' ' + s.types[t]).join(', '),
+      s.bad, s.n, s.pbad, s.pn, s.again.join(', '), (s.dept || []).join(', '),
+      s.rv.slice(0, 5).map(r => `[${r.d} ${WK.ch_name[r.ch] || r.ch}] ${r.t}`).join(' | ')].map(q).join(','));
+  }
+  const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `주간조치_${W.mon}_${W.end}.csv`;
+  a.click();
+}
+</script>
 <!-- __GATE: 로그인 오버레이 -->
 <div id="loginGate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0f1117;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;">
   <div style="width:340px;max-width:90vw;background:#1a1d27;border:1px solid #2e3340;border-radius:14px;padding:32px 28px;box-shadow:0 20px 60px rgba(0,0,0,.5);">
@@ -2303,9 +2638,10 @@ async function loadDoc(id, retried) {
 onAuthStateChanged(auth, async (user) => {
   if (user) {
     try {
-      const r = await Promise.all([loadDoc('reviews_dashboard'), loadDoc('reviews_all')]);
+      const r = await Promise.all([loadDoc('reviews_dashboard'), loadDoc('reviews_all'), loadDoc('reviews_weekly')]);
       window.__GATE.setData('reviews_dashboard', r[0]);
       window.__GATE.setData('reviews_all', r[1]);
+      window.__GATE.setData('reviews_weekly', r[2]);
       window.__GATE.unlock();
       gate.style.display = 'none';
       logoutBtn.style.display = 'block';
